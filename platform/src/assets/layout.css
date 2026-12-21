@@ -1,0 +1,51 @@
+body #app{font-family:Inter,"Microsoft YaHei",sans-serif;--primary-color:#087e72;--primary-hover:#06665d;--bg-color:#f4f7fa;--background-color:#f4f7fa;--shadow-sm:0 2px 5px #18365708;--shadow-md:0 6px 18px #1836570e;background:#f4f7fa;color:#192e46}
+#app :is(button,input,textarea,select){font-family:inherit;max-width:100%}
+#app :is(button,a,input,select,textarea):focus-visible{outline:3px solid #5996e9;outline-offset:2px}
+#app :is(.card,.panel,.stat-card,.question-card,.course-card,.resource-card,.login-card,.register-card,.table-container,.settings-section,.filter-section){border:1px solid #dee6ef;border-radius:8px;box-shadow:0 2px 6px #18365706}
+#app :is(.pagination,.page-header,.page-heading,.voice-actions,.filter-row,.filters,.toolbar,.search-bar){flex-wrap:wrap;gap:12px}
+#app :is(h1,h2,h3,p,td){overflow-wrap:anywhere;letter-spacing:0}
+#app :is(.modal-content,.dialog-content){max-width:94vw;max-height:88dvh;overflow:auto}
+#app :is(.pagination,.pager) button{min-height:36px}
+@media(max-width:760px){
+#app :is(.page-header,.page-heading,.panel-header){align-items:flex-start;flex-direction:column;gap:10px}
+#app :is(.filter-group,.search-box,.form-group,.search-input,.filter-item){min-width:0;max-width:100%}
+#app :is(.stats-grid,.cards-grid,.form-row,.charts-grid,.dashboard-grid,.course-grid,.resources-grid,.questions-layout,.lab-grid,.settings-layout){grid-template-columns:minmax(0,1fr)}
+#app :is(.btn,button){white-space:normal;height:auto;min-height:36px}
+}
+
+#app .app>main{min-height:calc(100dvh - 140px)}
+#app .header{background:white;box-shadow:none;border-bottom:1px solid #dee6ef}
+#app .navbar{max-width:1440px;margin:auto;gap:14px}
+#app .nav-menu{min-width:0;gap:3px}
+#app .nav-link{white-space:nowrap;padding:10px 12px;font-size:14px;border-radius:6px}
+#app .nav-link.router-link-active{color:#08685d;background:#def5ee;box-shadow:none}
+#app .container{width:100%;max-width:1280px}
+#app .py-8{padding-block:30px}
+#app .section-title{font-size:26px}
+#app :is(.login-container,.register-container){background:#f4f7fa;min-height:calc(100dvh - 145px);padding:28px 16px}
+#app :is(.login-form,.register-form){max-width:100%}
+@media(max-width:1150px){
+#app .navbar{flex-wrap:wrap;height:auto;padding:10px 16px;justify-content:space-between}
+#app .header{height:auto;position:sticky;top:0}
+#app .nav-menu{flex:0 0 100%;flex-wrap:nowrap;width:100%;order:3;overflow:auto;justify-content:flex-start}
+#app .auth-buttons{width:auto;max-width:60%}
+#app .auth-buttons .btn{padding:7px 12px;white-space:nowrap;font-size:14px}
+}
+@media(max-width:760px){
+#app .container{padding-inline:14px}
+#app :is(.lab-grid,.questions-container,.questions-header,.question-hero,.score-card,.room-bar){display:flex;flex-direction:column;align-items:stretch}
+#app :is(.panel,.questions-sidebar,.questions-main,.question-card){width:100%;min-width:0;padding:15px}
+#app .questions-sidebar{position:static}
+#app .mind{padding:16px}
+}
+@media(max-width:760px){
+#app .category-list{display:flex;overflow:auto;gap:6px}
+#app .category-item{flex:none}
+#app :is(.questions-controls,.hero-metrics){flex-wrap:wrap;gap:8px}
+#app .questions-sidebar{border:0}
+}
+#app .questions-sidebar{background:#f5f9fc;color:#18344a}
+#app .questions-sidebar h3{color:#18344a}
+#app .category-item{color:#42586d}
+#app .category-item.active{color:#075e54;background:#d4f2ea}
+@media(max-width:760px){#app .question-hero h2{font-size:26px}}

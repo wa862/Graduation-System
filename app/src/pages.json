@@ -1,0 +1,228 @@
+{
+  "pages": [
+    {
+      "path": "pages/welcome/index",
+      "style": {
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#667eea"
+      }
+    },
+    {
+      "path": "pages/dashboard/index",
+      "style": {
+        "navigationBarTitleText": "面试备战",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/questions/index",
+      "style": {
+        "navigationBarTitleText": "面试题库",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/questions/practice",
+      "style": {
+        "navigationBarTitleText": "练习模式",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/questions/exam",
+      "style": {
+        "navigationBarTitleText": "考试模式",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/errors/collection",
+      "style": {
+        "navigationBarTitleText": "错题集",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/ai/tutor",
+      "style": {
+        "navigationBarTitleText": "AI面试官",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/ai/capability",
+      "style": {
+        "navigationBarTitleText": "能力图谱",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/notes/index",
+      "style": {
+        "navigationBarTitleText": "我的笔记",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/notes/edit",
+      "style": {
+        "navigationBarTitleText": "编辑笔记",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/stats/charts",
+      "style": {
+        "navigationBarTitleText": "学习统计",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {      "path": "pages/login/index",      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }    },
+    {
+      "path": "pages/register/index",
+      "style": {
+        "navigationBarTitleText": "注册",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/cards/index",
+      "style": {
+        "navigationBarTitleText": "知识卡片",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/cards/edit",
+      "style": {
+        "navigationBarTitleText": "编辑卡片",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/cards/detail",
+      "style": {
+        "navigationBarTitleText": "卡片详情",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/interview/index",
+      "style": {
+        "navigationBarTitleText": "实战模拟",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/interview/session",
+      "style": {
+        "navigationBarTitleText": "面试进行中",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/interview/records",
+      "style": {
+        "navigationBarTitleText": "面试记录",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/jobs/recommend",
+      "style": {
+        "navigationBarTitleText": "岗位推荐",
+        "navigationBarBackgroundColor": "#123E51",
+        "navigationBarTextStyle": "white"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#123E51",
+    "backgroundColor": "#F6F7FB"
+  },
+  "easycom": {
+    "autoscan": true,
+    "custom": {}
+  },
+  "tabBar": {
+    "color": "#8A93A3",
+    "selectedColor": "#087E72",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/index",
+        "text": "首页",
+        "iconPath": "static/icons/首页.png",
+        "selectedIconPath": "static/icons/首页.png"
+      },
+      {
+        "pagePath": "pages/questions/index",
+        "text": "题库",
+        "iconPath": "static/icons/刷题.png",
+        "selectedIconPath": "static/icons/刷题.png"
+      },
+      {
+        "pagePath": "pages/interview/index",
+        "text": "面试",
+        "iconPath": "static/icons/卡片.png",
+        "selectedIconPath": "static/icons/卡片.png"
+      },
+      {
+        "pagePath": "pages/ai/tutor",
+        "text": "AI助手",
+        "iconPath": "static/icons/AI助手.png",
+        "selectedIconPath": "static/icons/AI助手.png"
+      },
+      {
+        "pagePath": "pages/jobs/recommend",
+        "text": "岗位",
+        "iconPath": "static/icons/笔记.png",
+        "selectedIconPath": "static/icons/笔记.png"
+      }
+    ]
+  },
+  "uniIdRouter": {
+    "loginPage": "pages/login/index",
+    "needLogin": [
+      "pages/dashboard/index",
+      "pages/questions/index",
+      "pages/questions/exam",
+      "pages/errors/collection",
+      "pages/ai/tutor",
+      "pages/ai/capability",
+      "pages/notes/index",
+      "pages/notes/edit",
+      "pages/stats/charts",
+      "pages/cards/index",
+      "pages/cards/edit",
+      "pages/cards/detail",
+      "pages/interview/index",
+      "pages/interview/session",
+      "pages/interview/records",
+      "pages/jobs/recommend"
+    ]
+  }
+}
