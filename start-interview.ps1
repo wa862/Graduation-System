@@ -11,10 +11,10 @@ foreach($i in 1..30){
   }catch{Start-Sleep -Seconds 1}
 }
 if($graph.graphEngine -ne 'Neo4j'){throw 'Graph unavailable. Check interview-server/server3000.log'}
-foreach($app in @('platform','admin')){
-  $port=if($app -eq 'platform'){5173}else{5174}
+foreach($app in @('platform','admin','enterprise')){
+  $port=if($app -eq 'platform'){5173}elseif($app -eq 'admin'){5174}else{5175}
   if(!(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)){
-    Start-Process node -ArgumentList "node_modules/vite/bin/vite.js --port $port --strictPort --open false" -WorkingDirectory (Join-Path $PSScriptRoot $app) -WindowStyle Hidden
+    Start-Process node -ArgumentList "node_modules/vite/bin/vite.js --port $port --strictPort" -WorkingDirectory (Join-Path $PSScriptRoot $app) -WindowStyle Hidden
   }
 }
 Write-Output "Neo4j connected. Topics: $($graph.topics.Count)"

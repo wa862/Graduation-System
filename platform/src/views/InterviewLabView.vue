@@ -148,6 +148,14 @@
             </div>
           </div>
 
+          <details class="review" @toggle="$event.target.open && loadHistory()">
+            <summary>我的 AI 面试复盘 · 最近 10 次回答</summary>
+            <p role="status">{{ historyStatus }}</p>
+            <details v-for="r in reviews" :key="r.id">
+              <summary>{{ r.role }} · {{ r.score }} 分 · {{ new Date(r.started).toLocaleString() }}</summary>
+              <p>{{ r.question }}</p><p>我的回答「{{ r.answer }}」</p><p>{{ r.feedback }}</p>
+            </details>
+          </details>
           <div class="timer-card">
             <div>
               <span>本轮计时</span>
@@ -180,13 +188,13 @@
           <div class="panel-header">
             <div>
               <h2>岗位推荐</h2>
-              <p>模拟岗位样例，非实时招聘信息</p>
+              <p>展示已入库且在有效期内的岗位</p>
             </div>
             <i class="fas fa-briefcase"></i>
           </div>
 
           <div class="job-controls">
-            <select v-model="targetRole" @change="refreshJobs">
+            <select v-model="targetRole" @change="refreshJobs(); nextQuestion()">
               <option value="前端开发">前端开发</option>
               <option value="Java后端">Java后端</option>
               <option value="测试开发">测试开发</option>
@@ -214,23 +222,22 @@
           </div>
 
           <div class="job-list">
+            <p role="status" v-if="!recommendedJobs.length">{{ jobStatus }}</p>
             <article v-for="job in recommendedJobs" :key="job.id" class="job-card">
               <div class="job-top">
                 <div>
                   <h3>{{ job.title }}</h3>
                   <p>{{ job.company }} · {{ job.city }}</p>
                 </div>
-                <strong>{{ job.salary }}</strong>
+                <strong>{{ job.source }}</strong>
               </div>
-              <div class="match-row">
-                <span>匹配度 {{ job.match }}%</span>
+              <div class="match-row" v-if="job.matchScore != null">
+                <span>匹配度 {{ job.matchScore }}%</span>
                 <div class="match-bar">
-                  <div :style="{ width: job.match + '%' }"></div>
+                  <div :style="{ width: job.matchScore + '%' }"></div>
                 </div>
               </div>
-              <div class="skill-tags">
-                <span v-for="skill in job.skills" :key="skill">{{ skill }}</span>
-              </div>
+              <a v-if="/^https?:\/\//i.test(job.url)" :href="job.url" target="_blank" rel="noopener noreferrer">查看招聘原文 ↗</a>
             </article>
           </div>
         </section>
@@ -280,6 +287,9 @@ export default {
       targetCompanySize: 'large',
       targetCompanyType: 'private',
       recommendedJobs: [],
+      jobStatus: '正在加载岗位…',
+      reviews: [],
+      historyStatus: '',
       lastRefreshTime: '--',
       refreshCountdown: 15,
       refreshTimer: null,
@@ -459,6 +469,7 @@ export default {
         if(current!==this.currentQuestion)return
         if(!data.success)throw Error()
         if (data.success) {
+          this.loadHistory()
           this.coachMode=data.interviewer.mode
           this.score = data.score
           this.hitKeywords = data.hitKeywords || []
@@ -548,41 +559,39 @@ export default {
       this.timerRunning = false
       this.elapsedSeconds = 0
     },
-    refreshJobs() {
-      const templates = {
-        '前端开发': [
-          ['前端开发工程师', ['Vue', 'React', '工程化'], '18-28K'],
-          ['Web前端工程师', ['JavaScript', '性能优化', '组件化'], '15-24K'],
-          ['前端研发实习生', ['HTML/CSS', 'Vue3', 'Git'], '180-260/天']
-        ],
-        'Java后端': [
-          ['Java开发工程师', ['Spring Boot', 'MySQL', 'Redis'], '20-32K'],
-          ['后端研发工程师', ['JVM', '并发', '微服务'], '22-35K'],
-          ['Java实习生', ['Java基础', 'MyBatis', 'SQL'], '180-280/天']
-        ],
-        '测试开发': [
-          ['测试开发工程师', ['自动化测试', 'Python', '接口测试'], '14-24K'],
-          ['质量保障工程师', ['性能测试', 'CI/CD', 'SQL'], '13-22K'],
-          ['测开实习生', ['Linux', '接口测试', '脚本'], '150-240/天']
-        ],
-        '数据分析': [
-          ['数据分析师', ['SQL', 'Python', '可视化'], '12-22K'],
-          ['商业数据分析', ['指标体系', 'A/B测试', 'Excel'], '13-24K'],
-          ['数据分析实习生', ['SQL', '报表', '统计'], '150-230/天']
-        ]
+    async loadHistory() {
+      const token = localStorage.getItem('token')
+      this.reviews = []
+      if (!token) { this.historyStatus = '登录后可保存和查看复盘'; return }
+      this.historyStatus = '正在读取…'
+      try {
+        const res = await fetch('http://localhost:3000/api/smart-interview/questions/history', {
+          headers: { Authorization: 'Bearer ' + token }
+        })
+        if (!res.ok) throw Error()
+        const records = await res.json()
+        if (token !== localStorage.getItem('token')) return
+        this.reviews = records
+        this.historyStatus = records.length ? '' : '暂无记录，向 AI 面试官提交回答后可在这里查看。'
+      } catch { this.historyStatus = '读取失败，请检查登录状态并重试。' }
+    },
+    async refreshJobs() {
+      const role = this.targetRole
+      try {
+        const res = await fetch('http://localhost:3000/api/smart-interview/questions/jobs?role=' + encodeURIComponent(role), {
+          headers: { Authorization: 'Bearer ' + localStorage.getItem('token') }
+        })
+        if (!res.ok) throw Error()
+        const list = await res.json()
+        if (role !== this.targetRole) return
+        this.recommendedJobs = list
+        this.jobStatus = '当前方向暂无有效岗位。'
+        this.lastRefreshTime = new Date().toLocaleTimeString('zh-CN')
+      } catch {
+        if (role !== this.targetRole) return
+        this.recommendedJobs = []
+        this.jobStatus = '岗位加载失败，请稍后刷新。'
       }
-      const cities = ['北京', '上海', '杭州', '深圳', '广州', '成都']
-      const companies = ['云栈科技', '数启智能', '星河互联', '青锋软件', '微澜数据']
-      this.recommendedJobs = templates[this.targetRole].map((item, index) => ({
-        id: `${Date.now()}-${index}`,
-        title: item[0],
-        skills: item[1],
-        salary: item[2],
-        city: cities[(index + Math.floor(Math.random() * cities.length)) % cities.length],
-        company: companies[(index + Math.floor(Math.random() * companies.length)) % companies.length],
-        match: Math.floor(78 + Math.random() * 20)
-      }))
-      this.lastRefreshTime = new Date().toLocaleTimeString('zh-CN')
       this.refreshCountdown = 15
     }
   }
@@ -590,6 +599,9 @@ export default {
 </script>
 
 <style scoped>
+.review { padding: 14px; background: #f5f8ff; border-radius: 12px; max-height: 320px; overflow:auto; overflow-wrap:anywhere }
+.review summary { cursor:pointer; color:#244982; padding:6px 0 }
+.review p { line-height:1.7; white-space:pre-wrap }
 .interview-lab-page {
   min-height: calc(100vh - 80px);
   padding: 48px 0 70px;

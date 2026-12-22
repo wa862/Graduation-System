@@ -107,6 +107,37 @@ class Interview extends Base {
             hot));
   }
 
+  @Autowired org.springframework.transaction.support.TransactionTemplate transactions;
+
+  @GetMapping("/history")
+  Object history() {
+    return rows("""
+      SELECT s.id,s.target_role role,s.score,s.feedback,s.started_at started,
+        m.content answer,p.content question FROM interview_session s
+      JOIN interview_message m ON m.session_id=s.id AND m.speaker='candidate'
+      JOIN interview_message p ON p.session_id=s.id AND p.speaker='interviewer' AND p.id<m.id
+      WHERE s.user_id=? AND s.mode='ai' ORDER BY s.id DESC LIMIT 10
+      """,uid(true));
+  }
+
+  @GetMapping("/jobs")
+  Object jobs(@RequestParam String role) {
+    String term=switch(role){
+      case "Java后端" -> "Java";
+      case "前端开发" -> "前端";
+      case "测试开发" -> "测试";
+      case "数据分析" -> "数据分析";
+      default -> throw new Failure(400,"岗位无效");
+    };
+    return rows("""
+      SELECT j.id,j.title,j.company,j.city,j.source,j.source_url url,m.score AS matchScore
+      FROM job_posting j LEFT JOIN user_job_match m ON m.job_id=j.id AND m.user_id=?
+      WHERE j.active=1 AND (j.expires_at IS NULL OR j.expires_at>NOW())
+        AND (j.published_at IS NULL OR j.published_at<=NOW()) AND LOCATE(?,j.title)>0
+      ORDER BY m.score DESC,j.published_at DESC,j.id DESC LIMIT 10
+      """,uid(false),term);
+  }
+
   @PostMapping({"/{id}/score", "/ai-interviewer"})
   Object score(@PathVariable(required = false) Long id, @RequestBody Map<String, Object> b) {
     Object key = id == null ? b.get("questionId") : id;
@@ -124,18 +155,26 @@ class Interview extends Base {
     String answer = str(b, "answer").toLowerCase(Locale.ROOT);
     var words = (String[]) q.get("scoringKeywords");
     List<String> hit = new ArrayList<>(), miss = new ArrayList<>();
-    for (String w : words) (answer.contains(w.toLowerCase(Locale.ROOT)) ? hit : miss).add(w);
-    int score =
-        (int) Math.round(80.0 * hit.size() / Math.max(1, words.length))
-            + Math.min(20, answer.length() / 18);
+    var rules=rows("SELECT point,weight,synonyms FROM interview_rubric WHERE question_id=? ORDER BY id",q.get("id"));
+    if(rules.isEmpty()) for(String w:words) rules.add(map("point",w,"weight",1));
+    double total=0, earned=0;
+    for(var rule:rules){
+      String point=str(rule,"point");
+      double weight=((Number)rule.get("weight")).doubleValue();
+      total+=weight;
+      var aliases=new ArrayList<String>();
+      aliases.add(point);
+      if(rule.get("synonyms")!=null) {
+        try { aliases.addAll(Arrays.asList(json.readValue(str(rule,"synonyms"),String[].class))); }
+        catch(Exception e){throw new Failure(500,"评分同义词应为字符串数组");}
+      }
+      if(aliases.stream().anyMatch(w->w!=null&&!w.isBlank()&&answer.contains(w.trim().toLowerCase(Locale.ROOT)))){
+        hit.add(point);
+        earned+=weight;
+      } else miss.add(point);
+    }
+    int score=total==0?0:(int)Math.round(80*earned/total)+Math.min(20,answer.length()/18);
     Long user = uid(false);
-    if (id != null && user != null && !answer.isBlank())
-      db.update(
-          "INSERT INTO mind_attempt(uid,question_id,score,kind) VALUES(?,?,?,?)",
-          user,
-          id,
-          score,
-          "practice".equals(b.get("kind")) ? "practice" : "interview");
     String follow = miss.isEmpty() ? "请说明方案的边界和验证方法。" : "请结合项目补充“" + miss.get(0) + "”的应用。";
     String stage = b.getOrDefault("stage", "八股问答").toString();
     String tip =
@@ -155,6 +194,22 @@ class Interview extends Base {
           "answer",str(b,"answer"),"missing",miss.stream().limit(4).toList()));
     }
     if(!generated.isBlank())speech=follow=generated;
+    final String feedback=speech;
+    if(user!=null && !answer.isBlank()){
+      check(answer.length()<=16000);
+      transactions.executeWithoutResult(status->{
+        db.update("INSERT INTO mind_attempt(uid,question_id,score,kind) VALUES(?,?,?,?)",
+          user,q.get("id"),score,id!=null&&"practice".equals(b.get("kind"))?"practice":"interview");
+        if(id!=null)return;
+        db.update("INSERT INTO interview_session(user_id,mode,target_role,ended_at,score,feedback) VALUES(?,'ai',?,NOW(),?,?)",
+          user,q.get("role"),score,feedback);
+        Long round=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        db.update("""
+          INSERT INTO interview_message(session_id,speaker,sender_id,question_id,content)
+          VALUES(?,'interviewer',NULL,?,?),(?,'candidate',?,?,?),(?,'interviewer',NULL,?,?)
+          """,round,q.get("id"),q.get("question"),round,user,q.get("id"),str(b,"answer"),round,q.get("id"),feedback);
+      });
+    }
     return map(
         "success",
         true,

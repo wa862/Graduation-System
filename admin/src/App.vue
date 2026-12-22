@@ -9,6 +9,7 @@
       </div>
       <nav class="sidebar-nav">
         <ul>
+          <li class="nav-item" :class="{active:currentRoute==='/companies'}"><router-link to="/companies"><i class="fas fa-building"></i><span v-if="!isSidebarCollapsed">企业审核</span></router-link></li>
           <li class="nav-item" :class="{active:currentRoute==='/showcase'}"><router-link to="/showcase" title="专项演示"><i class="fas fa-chart-column"></i><span v-if="!isSidebarCollapsed">专项演示</span></router-link></li>
           <li class="nav-item" :class="{active:currentRoute==='/graph'}"><router-link to="/graph"><i class="fas fa-project-diagram"></i><span v-if="!isSidebarCollapsed">岗位与知识图谱</span></router-link></li>
           <li class="nav-item" :class="{ active: currentRoute === '/dashboard' }">
@@ -110,6 +111,7 @@ export default {
         '/dashboard': '仪表盘',
         '/courses': '面试路径管理',
         '/showcase': '专项演示',
+        '/companies':'企业审核',
         '/graph': '岗位与知识图谱',
         '/questions': '八股题库管理',
         '/error-management': '错题管理',

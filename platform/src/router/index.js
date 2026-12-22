@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    {path:'/recruit',component:()=>import('../views/Recruit.vue')},
     {path:'/graph',component:()=>import('../views/GraphView.vue')},
     {
       path: '/',

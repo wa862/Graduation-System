@@ -59,7 +59,7 @@ async function submit(){
  <section class="map"><h3>知识点关系</h3>
  <div class="root">{{job}}</div>
  <div v-for="t in path" :key="t.id" class="branch">
- <small>{{path.find(p=>p.id===t.prerequisite)?.topic || '岗位基础'}} ↓</small>
+ <small>{{path.filter(p=>t.parents?.includes(p.id)).map(p=>p.topic).join('、') || '岗位基础'}} ↓</small>
  <button :disabled="busy" @click="choose(t)" :style="{borderColor:color(t.mastery)}">{{t.topic}} · {{t.mastery??'未测'}}{{t.mastery==null?'':'%'}}</button>
  </div>
  <p><span v-for="(label,i) in ['未测','薄弱','待提升','基本掌握','熟练']" :key="label" :style="{borderLeft:'5px solid '+colors[i]}">{{label}}</span></p>

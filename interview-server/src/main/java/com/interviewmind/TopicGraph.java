@@ -35,7 +35,8 @@ class TopicGraph {
             """).consume();
         tx.run("""
             UNWIND $rows AS row
-            MATCH (t:InterviewMind:Topic {id:row.id}),(p:InterviewMind:Topic {id:row.prerequisite})
+            UNWIND row.parents AS parentId
+            MATCH (t:InterviewMind:Topic {id:row.id}),(p:InterviewMind:Topic {id:parentId})
             MERGE (t)-[:PREREQUISITE]->(p)
             """,params).consume();
         var parents=new HashMap<Integer,List<Integer>>();

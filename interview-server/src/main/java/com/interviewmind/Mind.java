@@ -34,6 +34,10 @@ GROUP BY u.ID,u.username,q.module ORDER BY u.ID
     String name =
         user == null ? "" : str(one("SELECT username FROM users WHERE ID=?", user), "username");
     var topics = rows("SELECT * FROM mind_topic ORDER BY id");
+    Map<Integer,List<Integer>> parents=new HashMap<>();
+    for(var edge:rows("SELECT topic_id,prerequisite_id FROM mind_topic_dependency ORDER BY prerequisite_id"))
+      parents.computeIfAbsent(num(edge.get("topic_id")),k->new ArrayList<>()).add(num(edge.get("prerequisite_id")));
+    for(var t:topics)t.put("parents",parents.getOrDefault(num(t.get("id")),List.of()));
     var dependencies=graphStore.ancestors(topics);
     var bank =
         db.query(
@@ -163,11 +167,15 @@ GROUP BY u.ID,u.username,q.module ORDER BY u.ID
                 mod,
                 word)
             > 0);
-    if (parent != null)
+    var selected=new LinkedHashSet<Integer>();
+    if(b.get("parents") instanceof List<?> ids) ids.forEach(x->selected.add(num(x)));
+    else if(parent!=null) selected.add(num(parent));
+    parent=selected.stream().findFirst().orElse(null);
+    for(int candidate:selected)
       check(
           count(
                   "SELECT COUNT(*) FROM mind_topic WHERE id=? AND job=? AND id<?",
-                  parent,
+                  candidate,
                   job,
                   id == null ? Integer.MAX_VALUE : id)
               > 0);
@@ -180,7 +188,7 @@ GROUP BY u.ID,u.username,q.module ORDER BY u.ID
           word,
           parent);
     else {
-      check(count("SELECT COUNT(*) FROM mind_topic WHERE prerequisite=? AND job<>?", id, job) == 0);
+      check(count("SELECT COUNT(*) FROM mind_topic_dependency d JOIN mind_topic t ON t.id=d.topic_id WHERE d.prerequisite_id=? AND t.job<>?", id, job) == 0);
       check(
           db.update(
                   "UPDATE mind_topic SET job=?,topic=?,module=?,keyword=?,prerequisite=? WHERE"
@@ -193,6 +201,9 @@ GROUP BY u.ID,u.username,q.module ORDER BY u.ID
                   id)
               > 0);
     }
+    if(id==null) id=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+    db.update("DELETE FROM mind_topic_dependency WHERE topic_id=?",id);
+    for(int p:selected) db.update("INSERT INTO mind_topic_dependency(topic_id,prerequisite_id) VALUES(?,?)",id,p);
     return map("success", true);
   }
 }

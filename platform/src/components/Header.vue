@@ -12,6 +12,7 @@
         <li><router-link to="/interview-lab" class="nav-link"><i class="fas fa-video"></i> 实战舱</router-link></li>
         <li><router-link to="/error-collection" class="nav-link"><i class="fas fa-exclamation-triangle"></i> 错题集</router-link></li>
         <li><router-link to="/resources" class="nav-link"><i class="fas fa-folder"></i> 面试资料</router-link></li>
+        <li><router-link to="/recruit" class="nav-link"><i class="fas fa-briefcase"></i> 企业直招</router-link></li>
         <li><router-link to="/graph" class="nav-link"><i class="fas fa-project-diagram"></i> 知识图谱</router-link></li>
       </ul>
       <div class="auth-buttons">

@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     port: 5173,
-    open: true
+    fs: { allow: ['.', '../recruiting'] },
+    open: false
   },
   build: {
     outDir: 'dist',
